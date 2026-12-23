@@ -1,10 +1,18 @@
 {
   "name": "homebridge-daikin-altherma-cloud",
   "displayName": "Daikin Altherma Cloud",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Plugin Homebridge pour les pompes à chaleur Daikin Altherma (chauffage + eau chaude sanitaire) via l'API cloud ONECTA.",
-  "private": true,
   "license": "MIT",
+  "author": "batical",
+  "homepage": "https://github.com/batical/homebridge-daikin-altherma-cloud#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/batical/homebridge-daikin-altherma-cloud.git"
+  },
+  "bugs": {
+    "url": "https://github.com/batical/homebridge-daikin-altherma-cloud/issues"
+  },
   "type": "module",
   "main": "dist/index.js",
   "files": [
@@ -14,13 +22,14 @@
   ],
   "keywords": [
     "homebridge-plugin",
+    "supports-hap",
     "daikin",
     "altherma",
     "onecta",
     "heat-pump"
   ],
   "engines": {
-    "node": ">=22.12.0",
+    "node": "^22.12.0 || ^24.0.0 || ^26.0.0",
     "homebridge": "^1.8.0 || ^2.0.0"
   },
   "scripts": {
@@ -29,7 +38,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "e2e": "npm run build && node scripts/e2e.mjs",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "prepublishOnly": "npm test"
   },
   "dependencies": {
     "selfsigned": "^5.5.0"

@@ -65,7 +65,17 @@
         "default": true
       },
       "outdoorTemperature": {
-        "title": "Température extérieure",
+        "title": "Capteur : température extérieure",
+        "type": "boolean",
+        "default": true
+      },
+      "tankTemperature": {
+        "title": "Capteur : température du ballon",
+        "type": "boolean",
+        "default": true
+      },
+      "waterTemperature": {
+        "title": "Capteur : température de l'eau de chauffage (départ)",
         "type": "boolean",
         "default": true
       },
@@ -93,7 +103,7 @@
       "title": "Accessoires",
       "expandable": true,
       "expanded": true,
-      "items": ["heatingControl", "hotWater", "hotWaterBoost", "outdoorTemperature"]
+      "items": ["heatingControl", "hotWater", "hotWaterBoost", "outdoorTemperature", "tankTemperature", "waterTemperature"]
     },
     {
       "type": "fieldset",

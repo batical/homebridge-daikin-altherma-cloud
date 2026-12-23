@@ -16,6 +16,8 @@ export interface PluginConfig {
   hotWater: boolean;
   hotWaterBoost: boolean;
   outdoorTemperature: boolean;
+  tankTemperature: boolean;
+  waterTemperature: boolean;
   ignoredDeviceIds: string[];
 }
 
@@ -62,6 +64,8 @@ export function parseConfig(raw: PlatformConfig): PluginConfig {
     hotWater: raw['hotWater'] !== false,
     hotWaterBoost: raw['hotWaterBoost'] !== false,
     outdoorTemperature: raw['outdoorTemperature'] !== false,
+    tankTemperature: raw['tankTemperature'] !== false,
+    waterTemperature: raw['waterTemperature'] !== false,
     ignoredDeviceIds: Array.isArray(raw['ignoredDeviceIds']) ? raw['ignoredDeviceIds'].map(text).filter(Boolean) : [],
   };
 }

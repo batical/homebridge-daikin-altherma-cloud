@@ -2,6 +2,10 @@
 
 Plugin Homebridge pour piloter une pompe à chaleur **Daikin Altherma** (chauffage + eau chaude sanitaire) depuis l'app Maison, via l'API cloud officielle [ONECTA](https://developer.cloud.daikineurope.com). Pas besoin de box Tahoma.
 
+*Homebridge plugin for Daikin Altherma heat pumps (space heating and domestic hot water) through the official ONECTA cloud API. Settings and documentation are in French.*
+
+Projet indépendant, sans lien avec Daikin. **Version jeune** : testée sur des réponses d'API simulées, les retours sur de vraies pompes sont bienvenus dans les [issues](https://github.com/batical/homebridge-daikin-altherma-cloud/issues) (sans ton Client Secret ni l'adresse de retour qui contient `code=`).
+
 ## Ce que tu obtiens dans Maison
 
 | Accessoire | Commandes |
@@ -10,6 +14,10 @@ Plugin Homebridge pour piloter une pompe à chaleur **Daikin Altherma** (chauffa
 | **Eau chaude** (thermostat) | Arrêt / chauffe, consigne du ballon, température du ballon |
 | **Eau chaude Boost** (interrupteur) | Mode puissant, si l'appareil le propose |
 | **Température extérieure** (capteur) | Lecture seule |
+| **Température ballon** (capteur) | Lecture seule |
+| **Température eau chauffage** (capteur) | Lecture seule, eau envoyée par la pompe (« départ ») |
+
+Les capteurs ne coûtent aucun appel Daikin de plus : tout arrive dans la même réponse. Un capteur n'apparaît que si la pompe fournit la mesure.
 
 La consigne de chauffage dépend de la régulation de l'installation :
 
@@ -30,21 +38,9 @@ Il faut Homebridge 1.8 ou plus récent (2.x compris), Node 22.12 ou plus récent
 4. Redirect URI : `https://<ip-du-nas>:8582` (n'importe quel port libre convient). Daikin refuse `localhost` et `127.0.0.1`.
 5. Note le **Client ID** et le **Client Secret**. Le secret n'est affiché qu'une fois.
 
-### 2. Installer le plugin sur le NAS
+### 2. Installer le plugin
 
-Le plugin n'est pas publié sur npm. Sur ton ordi, fabrique le paquet :
-
-```bash
-npm pack
-```
-
-Copie `homebridge-daikin-altherma-cloud-0.1.0.tgz` dans le dossier de stockage de Homebridge (« Storage Path » dans l'interface, `/homebridge` avec l'image Docker officielle). Puis, dans le terminal de l'interface Homebridge, depuis ce dossier :
-
-```bash
-npm install ./homebridge-daikin-altherma-cloud-0.1.0.tgz
-```
-
-Laisse le fichier `.tgz` en place : npm en a besoin s'il réinstalle les plugins.
+Dans l'interface Homebridge, onglet **Plugins**, cherche `homebridge-daikin-altherma-cloud` et installe-le.
 
 ### 3. Configurer
 
@@ -79,6 +75,8 @@ Dans l'interface Homebridge, onglet **Plugins** → **Daikin Altherma Cloud** �
 | `hotWater` | `true` | Accessoire eau chaude |
 | `hotWaterBoost` | `true` | Interrupteur Boost |
 | `outdoorTemperature` | `true` | Capteur extérieur |
+| `tankTemperature` | `true` | Capteur du ballon |
+| `waterTemperature` | `true` | Capteur de l'eau de chauffage |
 | `pollMinutes` | `15` | Intervalle de lecture (10 minimum) |
 | `callbackPort` | port de `redirectUri` | Port d'écoute, s'il diffère (reverse proxy) |
 | `callbackUrlPasted` | | Connexion de secours, voir plus haut |
@@ -113,3 +111,7 @@ npm run e2e
 `npm test` simule l'API (quotas, pannes, jetons révoqués). `npm run e2e` lance un vrai Homebridge contre un faux serveur Daikin. Les variables `DAIKIN_IDP_URL` et `DAIKIN_API_URL` redirigent le plugin vers ce serveur.
 
 Les réponses d'exemple de `test/fixtures` viennent de [homebridge-daikin-cloud-aerothermal](https://github.com/shaunpearce/homebridge-daikin-cloud-aerothermal) (Apache-2.0), réduites et anonymisées.
+
+## Licence
+
+MIT, sauf `test/fixtures` (Apache-2.0).

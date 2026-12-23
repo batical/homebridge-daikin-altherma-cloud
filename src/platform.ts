@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import type { API, DynamicPlatformPlugin, Logging, PlatformAccessory, PlatformConfig } from 'homebridge';
 import { HeatingAccessory } from './accessories/heating.js';
 import { HotWaterAccessory } from './accessories/hotWater.js';
-import { OutdoorAccessory } from './accessories/outdoor.js';
+import { TemperatureAccessory } from './accessories/temperature.js';
 import type { AccessoryContext, PointAccessory } from './accessories/base.js';
 import { Auth } from './api/auth.js';
 import { startCallbackServer } from './api/callbackServer.js';
@@ -17,7 +17,7 @@ import { Storage } from './storage.js';
 
 const AUTH_REMINDER_MS = 30 * 60_000;
 
-type Kind = 'heating' | 'hotWater' | 'outdoor';
+type Kind = 'heating' | 'hotWater' | 'outdoor' | 'tankTemperature' | 'waterTemperature';
 
 export class AlthermaPlatform implements DynamicPlatformPlugin {
   readonly #cached = new Map<string, PlatformAccessory>();
@@ -168,6 +168,14 @@ export class AlthermaPlatform implements DynamicPlatformPlugin {
           this.#ensure('hotWater', cloud, device, point, label('Eau chaude', tanks),
             (ctx) => new HotWaterAccessory(ctx, config.hotWaterBoost, model));
         }
+        if (config.tankTemperature && isHotWater(point) && numberOf(point, 'sensoryData', '/tankTemperature') !== undefined) {
+          this.#ensure('tankTemperature', cloud, device, point, label('Température ballon', tanks),
+            (ctx) => new TemperatureAccessory(ctx, '/tankTemperature', model));
+        }
+        if (config.waterTemperature && isClimate(point) && numberOf(point, 'sensoryData', '/leavingWaterTemperature') !== undefined) {
+          this.#ensure('waterTemperature', cloud, device, point, label('Température eau chauffage', zones),
+            (ctx) => new TemperatureAccessory(ctx, '/leavingWaterTemperature', model));
+        }
         if (isClimate(point) || isHotWater(point)) {
           this.#reportAlert(device, point);
         }
@@ -176,7 +184,7 @@ export class AlthermaPlatform implements DynamicPlatformPlugin {
       if (outdoor && config.outdoorTemperature) {
         // Une seule sonde par appareil, même avec deux zones de chauffage.
         this.#ensure('outdoor', cloud, device, outdoor, devices.length > 1 ? `Température extérieure ${model}` : 'Température extérieure',
-          (ctx) => new OutdoorAccessory(ctx, model), 'outdoor');
+          (ctx) => new TemperatureAccessory(ctx, '/outdoorTemperature', model), 'outdoor');
       }
       this.#reportOffline(device);
     }
@@ -220,6 +228,8 @@ export class AlthermaPlatform implements DynamicPlatformPlugin {
       const { kind, deviceId } = accessory.context as { kind?: Kind; deviceId?: string };
       const disabled = (kind === 'hotWater' && !config.hotWater)
         || (kind === 'outdoor' && !config.outdoorTemperature)
+        || (kind === 'tankTemperature' && !config.tankTemperature)
+        || (kind === 'waterTemperature' && !config.waterTemperature)
         || (deviceId !== undefined && config.ignoredDeviceIds.includes(deviceId));
       if (disabled) {
         this.api.unregisterPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, [accessory]);

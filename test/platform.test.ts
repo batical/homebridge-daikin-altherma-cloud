@@ -49,7 +49,7 @@ const send = (s: Service, c: any, value: number | boolean) => s.getCharacteristi
 
 test('Altherma régulée sur la température ambiante', async () => {
   const { get, registered } = await launch(await fixture('altherma-room'));
-  await until(() => registered.length === 3);
+  await until(() => registered.length === 5);
 
   const heating = thermostat(get('Chauffage'));
   expect(read(heating, Characteristic.CurrentTemperature)).toBeCloseTo(22.4);
@@ -66,11 +66,15 @@ test('Altherma régulée sur la température ambiante', async () => {
 
   const outdoor = get('Température extérieure').getService(Service.TemperatureSensor)!;
   expect(read(outdoor, Characteristic.CurrentTemperature)).toBe(4);
+  const sensor = (name: string) => read(get(name).getService(Service.TemperatureSensor)!, Characteristic.CurrentTemperature);
+  expect(sensor('Température ballon')).toBe(48);
+  expect(sensor('Température eau chauffage')).toBe(35);
+  expect(daikin!.gets).toBe(1);
 });
 
 test("commandes de l'eau chaude", async () => {
   const { get, registered } = await launch(await fixture('altherma-room'));
-  await until(() => registered.length === 3);
+  await until(() => registered.length === 5);
   const tank = get('Eau chaude');
   await send(thermostat(tank), Characteristic.TargetTemperature, 52);
   await send(tank.getService(Service.Switch)!, Characteristic.On, true);
@@ -85,7 +89,7 @@ test("commandes de l'eau chaude", async () => {
 
 test("Altherma régulée sur l'eau : on pilote le décalage", async () => {
   const { get, registered } = await launch(await fixture('altherma-offset'));
-  await until(() => registered.length === 3);
+  await until(() => registered.length === 5);
   const heating = thermostat(get('Chauffage'));
   expect(heating.getCharacteristic(Characteristic.TargetTemperature).props).toMatchObject({ minValue: -10, maxValue: 10, minStep: 1 });
   expect(read(heating, Characteristic.TargetTemperature)).toBe(0);
@@ -107,13 +111,13 @@ test("Altherma régulée sur l'eau : on pilote le décalage", async () => {
 
 test('heatingControl force le décalage quand les deux consignes existent', async () => {
   const { get, registered } = await launch(await fixture('altherma-room'), { heatingControl: 'offset' });
-  await until(() => registered.length === 3);
+  await until(() => registered.length === 5);
   expect(thermostat(get('Chauffage')).getCharacteristic(Characteristic.TargetTemperature).props.minValue).toBe(-10);
 });
 
 test('module LAN à identifiants numériques et partiellement renseigné', async () => {
   const { get, registered } = await launch(await fixture('altherma-lan-numeric-ids'));
-  await until(() => registered.length === 3);
+  await until(() => registered.length === 5);
   expect(thermostat(get('Chauffage')).getCharacteristic(Target).props.validValues)
     .toEqual([Target.OFF, Target.HEAT, Target.COOL, Target.AUTO]);
   await send(thermostat(get('Eau chaude')), Target, Target.HEAT);
@@ -129,7 +133,7 @@ test('gainable air-air sans ballon', async () => {
 
 test('cloud en panne au redémarrage : les accessoires restent et gardent leur état', async () => {
   const first = await launch(await fixture('altherma-room'));
-  await until(() => first.registered.length === 3);
+  await until(() => first.registered.length === 5);
   await until(() => new Storage(join(dir, 'daikin-altherma-cloud')).readJson('devices-cache.json'));
   stop.forEach((f) => f());
   daikin!.nextResponses.push({ status: 500 });
@@ -142,11 +146,17 @@ test('cloud en panne au redémarrage : les accessoires restent et gardent leur �
 
 test('désactiver une fonction retire son accessoire', async () => {
   const first = await launch(await fixture('altherma-room'));
-  await until(() => first.registered.length === 3);
+  await until(() => first.registered.length === 5);
   stop.forEach((f) => f());
   const second = await launch([], { hotWater: false }, first.registered);
   await until(() => second.unregistered.length === 1);
   expect(second.unregistered[0].displayName).toBe('Eau chaude');
+});
+
+test('les capteurs se désactivent un par un', async () => {
+  const { registered } = await launch(await fixture('altherma-room'), { tankTemperature: false, waterTemperature: false });
+  await until(() => registered.length > 0);
+  expect(registered.map((a) => a.displayName)).toEqual(['Chauffage', 'Eau chaude', 'Température extérieure']);
 });
 
 test('configuration incomplète : un message, pas de plantage', async () => {
