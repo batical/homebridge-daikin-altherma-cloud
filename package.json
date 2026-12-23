@@ -1,7 +1,7 @@
 {
   "name": "homebridge-daikin-altherma-cloud",
   "displayName": "Daikin Altherma Cloud",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Plugin Homebridge pour les pompes à chaleur Daikin Altherma (chauffage + eau chaude sanitaire) via l'API cloud ONECTA.",
   "license": "MIT",
   "author": "batical",

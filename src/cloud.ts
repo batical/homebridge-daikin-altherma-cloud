@@ -68,6 +68,7 @@ export class Cloud {
   #flushTimer?: NodeJS.Timeout;
   #flushing = false;
   #lowQuota = false;
+  #lastCount?: number;
   #stopped = false;
 
   constructor(private readonly options: CloudOptions) {
@@ -206,6 +207,7 @@ export class Cloud {
         log.info('Connexion au cloud Daikin rétablie');
       }
       this.#failures = 0;
+      this.#reportCount(devices.length);
       this.#merge(devices);
       await this.#saveCache(devices);
       this.#notify();
@@ -231,6 +233,22 @@ export class Cloud {
       }
       this.#schedule(delay);
     }
+  }
+
+  /** Dit combien d'appareils Daikin renvoie, à la première lecture puis à chaque changement. */
+  #reportCount(count: number): void {
+    if (count === this.#lastCount) {
+      return;
+    }
+    this.#lastCount = count;
+    const { log, auth, pollMs } = this.options;
+    if (count > 0) {
+      log.info(`Daikin a renvoyé ${count} appareil(s)`);
+      return;
+    }
+    log.warn("Daikin n'a renvoyé aucun appareil pour ce compte. Cause fréquente : Apple, Google et e-mail/mot de passe donnent "
+      + 'des comptes Daikin différents, même avec la même adresse. Supprime tokens.json (voir README), redémarre et reconnecte-toi en navigation '
+      + `privée, avec la même méthode que dans l'app Onecta. Droits accordés : ${auth.scope ?? 'non précisés'}. Nouvelle lecture dans ${Math.round(pollMs / 60_000)} min ou au redémarrage`);
   }
 
   #merge(fresh: GatewayDevice[]): void {

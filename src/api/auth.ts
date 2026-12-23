@@ -14,12 +14,15 @@ interface Tokens {
   accessToken: string;
   refreshToken: string;
   expiresAt: number;
+  /** Droits réellement accordés, s'ils sont indiqués. */
+  scope?: string;
 }
 
 interface TokenResponse {
   access_token?: unknown;
   refresh_token?: unknown;
   expires_in?: unknown;
+  scope?: unknown;
 }
 
 export interface AuthOptions {
@@ -47,6 +50,10 @@ export class Auth {
       this.#tokens = saved;
     }
     this.#state = (await storage.readJson<{ state?: string }>(PENDING_FILE))?.state;
+  }
+
+  get scope(): string | undefined {
+    return this.#tokens?.scope;
   }
 
   get authorized(): boolean {
@@ -139,11 +146,13 @@ export class Auth {
       throw new Error('réponse de connexion Daikin incomplète');
     }
     const lifetime = Number(body.expires_in);
+    const scope = typeof body.scope === 'string' ? body.scope : this.#tokens?.scope;
     this.#tokens = {
       clientId,
       accessToken: body.access_token,
       refreshToken,
       expiresAt: Date.now() + (Number.isFinite(lifetime) && lifetime > 0 ? lifetime : 3600) * 1000,
+      scope,
     };
     try {
       await storage.writeJson(TOKENS_FILE, this.#tokens);

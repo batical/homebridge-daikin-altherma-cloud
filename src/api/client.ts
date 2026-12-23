@@ -26,7 +26,8 @@ export class OnectaClient {
   ) {}
 
   async getDevices(): Promise<GatewayDevice[]> {
-    return parseDevices(await this.#enqueue('GET', '/gateway-devices'));
+    return parseDevices(await this.#enqueue('GET', '/gateway-devices'),
+      (entry) => this.log.warn(`Appareil Daikin ignoré, format inconnu (champs : ${entry})`));
   }
 
   async patch(target: Target, value: Value): Promise<void> {

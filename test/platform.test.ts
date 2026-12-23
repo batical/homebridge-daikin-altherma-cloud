@@ -159,6 +159,20 @@ test('les capteurs se désactivent un par un', async () => {
   expect(registered.map((a) => a.displayName)).toEqual(['Chauffage', 'Eau chaude', 'Température extérieure']);
 });
 
+test('Daikin ne renvoie aucun appareil : le journal le dit', async () => {
+  const { log, registered } = await launch([]);
+  await until(() => log.lines.some((l) => l.includes('aucun appareil pour ce compte')));
+  expect(registered).toHaveLength(0);
+});
+
+test('appareil au format inconnu ou sans rien à piloter : le journal le dit', async () => {
+  const { log } = await launch([{ id: 'x', serial: 'SECRET' }, { id: 'y', deviceModel: 'gw', managementPoints: [{ embeddedId: '0', managementPointType: 'gateway' }] }]);
+  await until(() => log.lines.some((l) => l.includes('Rien à piloter')));
+  const output = log.lines.join('\n');
+  expect(output).toContain('format inconnu (champs : id, serial)');
+  expect(output).not.toContain('SECRET');
+});
+
 test('configuration incomplète : un message, pas de plantage', async () => {
   const { log } = await launch([], { clientSecret: '' });
   expect(log.lines).toEqual(['error: Plugin inactif : configuration incomplète, il manque : clientSecret']);

@@ -158,6 +158,9 @@ export class AlthermaPlatform implements DynamicPlatformPlugin {
       if (!this.#seen.has(device.id)) {
         this.#seen.add(device.id);
         this.log.info(`Appareil Daikin ${model} (${device.id}) : ${points.map((p) => p.managementPointType).join(', ')}`);
+        if (!points.some((p) => isClimate(p) || isHotWater(p))) {
+          this.log.warn(`Rien à piloter sur l'appareil ${model} : ni chauffage ni eau chaude dans la réponse de Daikin`);
+        }
       }
       for (const point of points) {
         const label = (base: string, count: number) => (count > 1 ? `${base} ${pointName(device, point)}` : base);

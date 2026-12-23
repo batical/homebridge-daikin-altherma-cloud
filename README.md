@@ -66,6 +66,35 @@ Dans l'interface Homebridge, onglet **Plugins** → **Daikin Altherma Cloud** �
 
 **La page de retour ne s'affiche pas ?** C'est souvent Docker en réseau *bridge* sans le port publié. Copie l'adresse complète de la page en erreur (elle contient `code=` et `state=`), colle-la dans **Avancé → Adresse de retour**, enregistre et redémarre sans tarder : le code expire vite. Vide le champ ensuite.
 
+## Connecté, mais aucun accessoire ?
+
+Le journal dit « Connecté au compte Daikin », puis plus rien, ou « Daikin n'a renvoyé aucun appareil ». Daikin a sans doute ouvert **un autre compte** que celui de ton app Onecta : Apple, Google et e-mail/mot de passe donnent des comptes différents, même avec la même adresse.
+
+**Vérifier.** Dans le terminal de l'interface Homebridge :
+
+```bash
+head -4 /homebridge/daikin-altherma-cloud/devices-cache.json
+```
+
+`/homebridge` est le dossier de l'image Docker. Sur un Synology, c'est en général `/volume1/homebridge`. Dans tous les cas, c'est le « Storage Path » affiché dans l'interface.
+
+- `"devices": []` : ce compte n'a aucun appareil, suis les étapes ci-dessous.
+- `"devices": [` suivi de `{` : la pompe est bien reçue, ouvre une [issue](https://github.com/batical/homebridge-daikin-altherma-cloud/issues).
+
+**Corriger.**
+
+1. Dans l'app Onecta, regarde avec quelle méthode tu es connecté. Une adresse en `@privaterelay.appleid.com` veut dire Apple.
+2. Supprime la connexion actuelle (adapte le dossier comme plus haut). Tes réglages sont conservés.
+
+   ```bash
+   rm /homebridge/daikin-altherma-cloud/tokens.json
+   ```
+
+3. Vide « Adresse de retour » dans les réglages si elle est remplie, puis redémarre Homebridge.
+4. Ouvre la nouvelle adresse du journal en **navigation privée**, sinon le navigateur reprend l'ancien compte, et connecte-toi avec la même méthode que dans l'app.
+
+**Toujours vide ?** Supprime l'app sur le portail Daikin et recrée-en une, connecté au portail avec ce même compte. Mets les nouveaux Client ID et Client Secret dans les réglages et redémarre.
+
 ## Réglages
 
 | Clé | Défaut | Rôle |

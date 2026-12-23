@@ -94,13 +94,18 @@ export function getValue(devices: GatewayDevice[], target: Target): unknown {
 }
 
 /** Ne garde que ce qui ressemble à un appareil ; lève une erreur si la réponse n'est pas une liste. */
-export function parseDevices(body: unknown): GatewayDevice[] {
+export function parseDevices(body: unknown, onIgnored: (entry: string) => void = () => undefined): GatewayDevice[] {
   if (!Array.isArray(body)) {
     throw new Error("réponse inattendue de Daikin (ce n'est pas une liste d'appareils)");
   }
-  return body.filter(
-    (d): d is GatewayDevice => isObject(d) && typeof d['id'] === 'string' && Array.isArray(d['managementPoints']),
-  );
+  return body.filter((d): d is GatewayDevice => {
+    const valid = isObject(d) && typeof d['id'] === 'string' && Array.isArray(d['managementPoints']);
+    if (!valid) {
+      // Les noms de champs suffisent au diagnostic, sans exposer de numéro de série dans le journal.
+      onIgnored(isObject(d) ? Object.keys(d).join(', ') : typeof d);
+    }
+    return valid;
+  });
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {
