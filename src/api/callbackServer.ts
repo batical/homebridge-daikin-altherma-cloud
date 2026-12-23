@@ -22,9 +22,10 @@ export interface CallbackServerOptions {
 
 /**
  * Petit serveur HTTPS qui reçoit le retour de la page de connexion Daikin.
- * Il n'est ouvert que le temps de la connexion.
+ * Il n'est ouvert que le temps de la connexion, et quelques minutes de plus pour supporter un rechargement.
  */
 export async function startCallbackServer(options: CallbackServerOptions): Promise<Server> {
+  let connected = false;
   const { key, cert } = await certificate(options.redirectUri.hostname, options.storage);
 
   const server = createServer({ key, cert }, (req, res) => {
@@ -34,12 +35,18 @@ export async function startCallbackServer(options: CallbackServerOptions): Promi
         res.writeHead(404).end();
         return;
       }
+      // Page rechargée ou appelée deux fois par le navigateur : le code a déjà servi, mais tout va bien.
+      if (connected) {
+        success(res);
+        return;
+      }
       if (!params.has('code') && !params.has('error')) {
         res.writeHead(302, { Location: await options.authorizationUrl() }).end();
         return;
       }
       await options.onCallback(params);
-      page(res, 200, 'Connexion réussie', 'Le plugin a accès à ta pompe à chaleur. Tu peux fermer cette page.');
+      connected = true;
+      success(res);
     })().catch((err: unknown) => {
       page(res, 400, 'Connexion échouée', err instanceof Error ? err.message : String(err));
     });
@@ -54,6 +61,10 @@ export async function startCallbackServer(options: CallbackServerOptions): Promi
     });
   });
   return server;
+}
+
+function success(res: import('node:http').ServerResponse): void {
+  page(res, 200, 'Connexion réussie', 'Le plugin est connecté à ton compte Daikin. Tu peux fermer cette page.');
 }
 
 function page(res: import('node:http').ServerResponse, status: number, title: string, message: string): void {

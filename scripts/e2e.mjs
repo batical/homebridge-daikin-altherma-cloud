@@ -97,7 +97,8 @@ try {
   const done = await get(`https://127.0.0.1:${callbackPort}/?code=good-code&state=${state}`);
   assert.equal(done.status, 200);
   assert.match(done.body, /Connexion réussie/);
-  console.log('ok - connexion OAuth par la page de retour');
+  assert.equal((await get(`https://127.0.0.1:${callbackPort}/?code=good-code&state=${state}`)).status, 200, 'page rechargée');
+  console.log('ok - connexion OAuth par la page de retour, même rechargée');
 
   const found = await until('accessoires', async () => {
     const t = await thermostats();

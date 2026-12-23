@@ -19,6 +19,9 @@ export interface Range {
   minStep: number;
 }
 
+/** Délai avant de réafficher la vraie valeur : HAP enregistre d'abord celle demandée. */
+const REJECT_REFRESH_MS = 300;
+
 type CharacteristicType = WithUUID<new () => Characteristic>;
 
 /** Accessoire lié à un bloc fonctionnel (« management point ») d'un appareil Daikin. */
@@ -49,26 +52,33 @@ export abstract class PointAccessory {
   }
 
   protected settable(name: string, path?: string): boolean {
-    return characteristic(this.point, name, path)?.settable === true;
+    const target = characteristic(this.point, name, path);
+    // Certains modules ne précisent `settable` que sur l'ensemble, pas sur chaque consigne.
+    return target !== undefined && (target.settable ?? characteristic(this.point, name)?.settable) === true;
   }
 
   protected write(name: string, value: Value, path?: string): void {
     if (!this.settable(name, path)) {
-      throw new Error(`${name} n'est pas modifiable dans l'état actuel de la pompe à chaleur`);
+      const label = path?.split('/').at(-1) ?? name;
+      throw new Error(characteristic(this.point, name, path)
+        ? `la pompe à chaleur verrouille ce réglage (${label}) dans son état actuel`
+        : `la pompe à chaleur ne fournit pas ce réglage (${label})`);
     }
     const { cloud, deviceId, embeddedId } = this.ctx;
     cloud.write({ deviceId, embeddedId, characteristic: name, path }, value);
   }
 
-  /** Branche une commande HomeKit ; tout échec immédiat devient une erreur HomeKit, jamais un plantage. */
+  /**
+   * Branche une commande HomeKit. Un refus est journalisé et la vraie valeur revient dans Maison : renvoyer une
+   * erreur à HomeKit laisserait l'accessoire sur « Pas de réponse » jusqu'à la lecture suivante.
+   */
   protected onSet(service: Service, type: CharacteristicType, handler: (value: Value) => void | Promise<void>): void {
     service.getCharacteristic(type).onSet(async (value) => {
       try {
         await handler(value as Value);
       } catch (err) {
         this.ctx.log.warn(`[${this.name}] Commande refusée : ${errorMessage(err)}`);
-        const { HapStatusError, HAPStatus } = this.ctx.api.hap;
-        throw new HapStatusError(HAPStatus.SERVICE_COMMUNICATION_FAILURE);
+        setTimeout(() => this.refresh(), REJECT_REFRESH_MS);
       }
     });
   }

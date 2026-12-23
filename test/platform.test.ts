@@ -173,6 +173,38 @@ test('appareil au format inconnu ou sans rien à piloter : le journal le dit', a
   expect(output).not.toContain('SECRET');
 });
 
+test("consigne verrouillée par Daikin : l'accessoire revient à la vraie valeur et reste utilisable", async () => {
+  const devices = await fixture('altherma-room');
+  const point = devices[0].managementPoints.find((p: any) => p.managementPointType === 'domesticHotWaterTank');
+  point.temperatureControl.value.operationModes.heating.setpoints.domesticHotWaterTemperature.settable = false;
+  const { get, registered, log } = await launch(devices);
+  await until(() => registered.length === 5);
+  const target = thermostat(get('Eau chaude')).getCharacteristic(Characteristic.TargetTemperature);
+  await target.handleSetRequest(55);
+  await until(() => log.lines.some((l) => l.includes('Commande refusée')));
+  await until(() => target.value === 48);
+  // Sans ça, Maison affiche « Pas de réponse » jusqu'à la lecture suivante.
+  expect(await target.handleGetRequest()).toBe(48);
+  expect(daikin!.patches).toHaveLength(0);
+});
+
+test('ballon : consigne rangée sous un autre mode, `settable` seulement sur l\'ensemble', async () => {
+  const devices = await fixture('altherma-room');
+  const point = devices[0].managementPoints.find((p: any) => p.managementPointType === 'domesticHotWaterTank');
+  const modes = point.temperatureControl.value.operationModes;
+  delete modes.heating.setpoints.domesticHotWaterTemperature.settable;
+  modes.auto = modes.heating;
+  delete modes.heating;
+  const { get, registered } = await launch(devices);
+  await until(() => registered.length === 5);
+  const tank = thermostat(get('Eau chaude'));
+  expect(read(tank, Characteristic.TargetTemperature)).toBe(48);
+  await send(tank, Characteristic.TargetTemperature, 50);
+  // Le faux serveur exige `settable` sur la consigne : seul le chemin envoyé compte ici.
+  await until(() => daikin!.patches.length === 1);
+  expect(daikin!.patches[0]!.body.path).toBe('/operationModes/auto/setpoints/domesticHotWaterTemperature');
+});
+
 test('configuration incomplète : un message, pas de plantage', async () => {
   const { log } = await launch([], { clientSecret: '' });
   expect(log.lines).toEqual(['error: Plugin inactif : configuration incomplète, il manque : clientSecret']);

@@ -16,6 +16,8 @@ import { DEFAULT_API_URL, DEFAULT_IDP_URL, PLATFORM_NAME, PLUGIN_NAME, STORAGE_D
 import { Storage } from './storage.js';
 
 const AUTH_REMINDER_MS = 30 * 60_000;
+/** La page de retour reste joignable un moment après la connexion, au cas où le navigateur la recharge. */
+const CALLBACK_LINGER_MS = 5 * 60_000;
 
 type Kind = 'heating' | 'hotWater' | 'outdoor' | 'tankTemperature' | 'waterTemperature';
 
@@ -26,6 +28,7 @@ export class AlthermaPlatform implements DynamicPlatformPlugin {
   readonly #seen = new Set<string>();
   #callbackServer?: Server;
   #authReminder?: NodeJS.Timeout;
+  #callbackLinger?: NodeJS.Timeout;
   #authPending = false;
 
   constructor(
@@ -99,6 +102,7 @@ export class AlthermaPlatform implements DynamicPlatformPlugin {
     if (this.#authPending) {
       return;
     }
+    this.#closeCallback();
     this.#authPending = true;
     const { log } = this;
     let url: string;
@@ -128,7 +132,9 @@ export class AlthermaPlatform implements DynamicPlatformPlugin {
             throw err;
           }
           log.info('Connecté au compte Daikin');
-          this.#closeCallback();
+          clearInterval(this.#authReminder);
+          this.#authPending = false;
+          this.#callbackLinger = setTimeout(() => this.#closeCallback(), CALLBACK_LINGER_MS);
           cloud.start();
         },
       });
@@ -140,6 +146,7 @@ export class AlthermaPlatform implements DynamicPlatformPlugin {
   }
 
   #closeCallback(): void {
+    clearTimeout(this.#callbackLinger);
     clearInterval(this.#authReminder);
     this.#callbackServer?.close();
     this.#callbackServer = undefined;
