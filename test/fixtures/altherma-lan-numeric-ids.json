@@ -1,0 +1,250 @@
+[
+  {
+    "_id": "fixture-1",
+    "id": "00000000-0000-4000-8000-000000000001",
+    "deviceModel": "Altherma",
+    "type": "heating",
+    "isCloudConnectionUp": {
+      "value": true,
+      "settable": false
+    },
+    "timestamp": "2026-01-01T00:00:00.000Z",
+    "managementPoints": [
+      {
+        "managementPointCategory": "secondary",
+        "embeddedId": "0",
+        "managementPointType": "gateway",
+        "name": {
+          "value": "My Gateway",
+          "maxLength": 64,
+          "settable": false
+        }
+      },
+      {
+        "managementPointCategory": "primary",
+        "setpointMode": {
+          "value": "weatherDependent",
+          "values": [
+            "weatherDependent",
+            "fixed",
+            "weatherDependentHeatingFixedCooling"
+          ],
+          "settable": false
+        },
+        "controlMode": {
+          "value": "roomTemperature",
+          "values": [
+            "roomTemperature",
+            "leavingWaterTemperature",
+            "externalRoomTemperature"
+          ],
+          "settable": false
+        },
+        "powerfulMode": {
+          "value": "on",
+          "values": [
+            "on",
+            "off"
+          ],
+          "settable": true
+        },
+        "operationMode": {
+          "value": "heating",
+          "values": [
+            "heating",
+            "cooling",
+            "auto"
+          ],
+          "settable": true
+        },
+        "temperatureControl": {
+          "value": {
+            "operationModes": {
+              "auto": {
+                "setpoints": {
+                  "roomTemperature": {
+                    "value": 25,
+                    "minValue": 20,
+                    "maxValue": 30,
+                    "settable": true
+                  }
+                }
+              },
+              "heating": {
+                "setpoints": {
+                  "leavingWaterTemperature": {
+                    "value": 21,
+                    "minValue": 20,
+                    "maxValue": 30,
+                    "settable": false
+                  },
+                  "roomTemperature": {
+                    "value": 25,
+                    "minValue": 20,
+                    "maxValue": 30,
+                    "settable": true
+                  }
+                }
+              },
+              "cooling": {
+                "setpoints": {
+                  "leavingWaterTemperature": {
+                    "value": 21,
+                    "minValue": 20,
+                    "maxValue": 30,
+                    "settable": false
+                  },
+                  "roomTemperature": {
+                    "value": 25,
+                    "minValue": 20,
+                    "maxValue": 30,
+                    "settable": true
+                  }
+                }
+              }
+            }
+          },
+          "ref": "#temperatureControl",
+          "settable": true
+        },
+        "managementPointSubType": "mainZone",
+        "sensoryData": {
+          "value": {
+            "outdoorTemperature": {
+              "value": 25,
+              "settable": false
+            },
+            "leavingWaterTemperature": {
+              "value": 12,
+              "settable": false
+            },
+            "roomTemperature": {
+              "value": 20,
+              "settable": false
+            }
+          },
+          "ref": "#sensoryData",
+          "settable": false
+        },
+        "onOffMode": {
+          "value": "on",
+          "values": [
+            "on",
+            "off"
+          ],
+          "settable": true
+        },
+        "managementPointType": "climateControl",
+        "name": {
+          "value": "My mock A2W HP",
+          "maxLength": 64,
+          "settable": true
+        },
+        "embeddedId": "1",
+        "isHolidayModeActive": {
+          "value": true,
+          "settable": false
+        }
+      },
+      {
+        "managementPointCategory": "primary",
+        "isInWarningState": {
+          "value": false,
+          "settable": false
+        },
+        "setpointMode": {
+          "value": "fixed",
+          "values": [
+            "fixed",
+            "weatherDependent"
+          ],
+          "settable": false
+        },
+        "errorCode": {
+          "value": "",
+          "maxLength": 16,
+          "settable": false
+        },
+        "powerfulMode": {
+          "value": "off",
+          "values": [
+            "off",
+            "on"
+          ],
+          "settable": true
+        },
+        "operationMode": {
+          "value": "heating",
+          "values": [
+            "heating"
+          ],
+          "settable": false
+        },
+        "temperatureControl": {
+          "value": {
+            "operationModes": {
+              "heating": {
+                "setpoints": {
+                  "domesticHotWaterTemperature": {
+                    "settable": true,
+                    "value": 45,
+                    "minValue": 30,
+                    "maxValue": 60,
+                    "stepValue": 1
+                  }
+                }
+              }
+            }
+          },
+          "settable": false,
+          "ref": "#temperatureControl"
+        },
+        "name": {
+          "value": "Tank",
+          "maxLength": 63,
+          "settable": false
+        },
+        "onOffMode": {
+          "value": "off",
+          "values": [
+            "off",
+            "on"
+          ],
+          "settable": true
+        },
+        "sensoryData": {
+          "value": {
+            "tankTemperature": {
+              "settable": false,
+              "value": 53,
+              "minValue": -127,
+              "maxValue": 127,
+              "stepValue": 1
+            }
+          },
+          "settable": false,
+          "ref": "#sensoryData"
+        },
+        "isHolidayModeActive": {
+          "value": false,
+          "settable": false
+        },
+        "heatupMode": {
+          "value": "reheatOnly",
+          "values": [
+            "reheatOnly",
+            "reheatSchedule",
+            "scheduleOnly"
+          ],
+          "settable": false
+        },
+        "isInErrorState": {
+          "value": false,
+          "settable": false
+        },
+        "embeddedId": "2",
+        "managementPointType": "domesticHotWaterTank"
+      }
+    ]
+  }
+]

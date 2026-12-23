@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.tgz
+.env*
+.homebridge-test/
+# Jetons Daikin : ne jamais versionner
+tokens.json

@@ -1,0 +1,106 @@
+{
+  "pluginAlias": "DaikinAlthermaCloud",
+  "pluginType": "platform",
+  "singular": true,
+  "strictValidation": false,
+  "headerDisplay": "Crée d'abord une app sur le [portail développeur Daikin](https://developer.cloud.daikineurope.com) (« My Apps » → « + New App », stratégie « Onecta OIDC »). Au premier démarrage, l'adresse de connexion à ouvrir s'affiche dans le journal Homebridge.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "title": "Nom",
+        "type": "string",
+        "default": "Daikin Altherma"
+      },
+      "clientId": {
+        "title": "Client ID",
+        "type": "string",
+        "required": true
+      },
+      "clientSecret": {
+        "title": "Client Secret",
+        "type": "string",
+        "required": true,
+        "description": "Affiché une seule fois par Daikin à la création de l'app."
+      },
+      "redirectUri": {
+        "title": "Redirect URI",
+        "type": "string",
+        "required": true,
+        "placeholder": "https://192.168.1.10:8582",
+        "pattern": "^https://",
+        "description": "Exactement la même que sur le portail Daikin : https://<ip-du-nas>:<port-libre>. localhost et 127.0.0.1 sont refusés par Daikin."
+      },
+      "callbackUrlPasted": {
+        "title": "Adresse de retour (secours)",
+        "type": "string",
+        "description": "Seulement si la page de retour ne s'affiche pas après la connexion : colle ici l'adresse complète de cette page, puis redémarre Homebridge. À vider ensuite."
+      },
+      "callbackPort": {
+        "title": "Port d'écoute local",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 65535,
+        "description": "Seulement s'il diffère du port de la Redirect URI (reverse proxy, redirection de port Docker)."
+      },
+      "heatingControl": {
+        "title": "Consigne de chauffage",
+        "type": "string",
+        "default": "auto",
+        "oneOf": [
+          { "title": "Automatique (selon l'installation)", "enum": ["auto"] },
+          { "title": "Température ambiante", "enum": ["room"] },
+          { "title": "Température d'eau", "enum": ["leavingWater"] },
+          { "title": "Décalage de température d'eau (−10 à +10)", "enum": ["offset"] }
+        ]
+      },
+      "hotWater": {
+        "title": "Eau chaude sanitaire",
+        "type": "boolean",
+        "default": true
+      },
+      "hotWaterBoost": {
+        "title": "Interrupteur Boost (mode puissant) pour l'eau chaude",
+        "type": "boolean",
+        "default": true
+      },
+      "outdoorTemperature": {
+        "title": "Température extérieure",
+        "type": "boolean",
+        "default": true
+      },
+      "pollMinutes": {
+        "title": "Lecture toutes les (minutes)",
+        "type": "integer",
+        "default": 15,
+        "minimum": 10,
+        "maximum": 240,
+        "description": "Daikin limite à 200 appels par jour. 15 minutes en utilisent 96."
+      },
+      "ignoredDeviceIds": {
+        "title": "Appareils à ignorer",
+        "type": "array",
+        "items": { "title": "Identifiant (affiché dans le journal)", "type": "string" }
+      }
+    }
+  },
+  "layout": [
+    "clientId",
+    "clientSecret",
+    "redirectUri",
+    {
+      "type": "fieldset",
+      "title": "Accessoires",
+      "expandable": true,
+      "expanded": true,
+      "items": ["heatingControl", "hotWater", "hotWaterBoost", "outdoorTemperature"]
+    },
+    {
+      "type": "fieldset",
+      "title": "Avancé",
+      "expandable": true,
+      "expanded": false,
+      "items": ["callbackUrlPasted", "callbackPort", "pollMinutes", "ignoredDeviceIds", "name"]
+    }
+  ]
+}
